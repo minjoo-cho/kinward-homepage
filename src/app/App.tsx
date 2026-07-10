@@ -1,7 +1,5 @@
 import { useState, useEffect, useRef, type RefObject } from "react";
-import { Smartphone, Users, CreditCard, ArrowRight, AlertTriangle } from "lucide-react";
-
-const CTA_URL = "https://walla.my/v/dAdZuDVHSn2CcGdVGb5f";
+import { Smartphone, Users, CreditCard, ArrowRight, AlertTriangle, X } from "lucide-react";
 
 function sr(seed: number) {
   const x = Math.sin(seed + 1) * 10000;
@@ -62,6 +60,107 @@ function FadeUp({ children, delay = 0, threshold = 0.15 }: {
       transition: `opacity 0.85s ease ${delay}s, transform 0.85s ease ${delay}s`,
     }}>
       {children}
+    </div>
+  );
+}
+
+function ContactModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = encodeURIComponent("Brolly Early Access Inquiry");
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+    window.location.href = `mailto:contact@kinward.eu?subject=${subject}&body=${body}`;
+    setSent(true);
+  };
+
+  useEffect(() => {
+    if (!open) { setSent(false); setName(""); setEmail(""); setMessage(""); }
+  }, [open]);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    if (open) window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center px-4"
+      style={{ background: "rgba(0,0,0,0.8)", backdropFilter: "blur(8px)" }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="relative w-full max-w-md rounded-xl p-8 flex flex-col gap-6"
+        style={{ background: "#0C0C1A", border: "1px solid rgba(255,255,255,0.1)" }}>
+        <button onClick={onClose} className="absolute top-5 right-5 opacity-40 hover:opacity-100 transition-opacity">
+          <X size={18} />
+        </button>
+        {sent ? (
+          <div className="flex flex-col items-center gap-4 py-6 text-center">
+            <div className="w-12 h-12 rounded-full flex items-center justify-center"
+              style={{ background: "rgba(255,51,34,0.12)", border: "1px solid rgba(255,51,34,0.3)" }}>
+              <ArrowRight size={20} style={{ color: "#FF3322" }} />
+            </div>
+            <p className="display font-bold text-xl">Your mail app is opening.</p>
+            <p style={{ color: "#5A5A78", fontSize: "0.9rem" }}>Send the message to reach us at contact@kinward.eu</p>
+          </div>
+        ) : (
+          <>
+            <div>
+              <h3 className="display font-black text-2xl mb-1">Get Early Access</h3>
+              <p style={{ color: "#5A5A78", fontSize: "0.9rem" }}>
+                We will reply to <span style={{ color: "#AAAACC" }}>contact@kinward.eu</span>
+              </p>
+            </div>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="mono text-xs" style={{ color: "#3A3A55", letterSpacing: "0.1em" }}>NAME</label>
+                <input
+                  required
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  placeholder="Your name"
+                  className="w-full px-4 py-3 rounded-lg text-sm outline-none transition-all"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "#ECEAE2" }}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="mono text-xs" style={{ color: "#3A3A55", letterSpacing: "0.1em" }}>EMAIL</label>
+                <input
+                  required
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="your@email.com"
+                  className="w-full px-4 py-3 rounded-lg text-sm outline-none transition-all"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "#ECEAE2" }}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="mono text-xs" style={{ color: "#3A3A55", letterSpacing: "0.1em" }}>MESSAGE</label>
+                <textarea
+                  required
+                  value={message}
+                  onChange={e => setMessage(e.target.value)}
+                  placeholder="Tell us about yourself or ask anything..."
+                  rows={4}
+                  className="w-full px-4 py-3 rounded-lg text-sm outline-none resize-none transition-all"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "#ECEAE2" }}
+                />
+              </div>
+              <button type="submit"
+                className="w-full py-3.5 rounded-lg display font-black tracking-wider hover:opacity-85 transition-opacity"
+                style={{ background: "#FF3322", color: "#fff", fontSize: "1rem", letterSpacing: "0.07em" }}>
+                SEND INQUIRY
+              </button>
+            </form>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -209,7 +308,7 @@ function VictimQuotes() {
   );
 }
 
-function MissionVision() {
+function MissionVision({ onCtaClick }: { onCtaClick: () => void }) {
   return (
     <section id="mission" style={{ background: "#07070F", padding: "8rem clamp(2rem,8vw,6rem) 10rem" }}>
       <div style={{ maxWidth: 720, margin: "0 auto", display: "flex", flexDirection: "column", gap: "7rem" }}>
@@ -226,12 +325,12 @@ function MissionVision() {
             </p>
           </FadeUp>
           <FadeUp delay={0.24}>
-            <a href={CTA_URL} target="_blank" rel="noopener noreferrer"
+            <button onClick={onCtaClick}
               className="group inline-flex items-center gap-3 px-7 py-3.5 rounded transition-all duration-300"
               style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.11)", color: "#ECEAE2", fontFamily: "'Barlow Condensed',sans-serif", fontWeight: 700, fontSize: "1rem", letterSpacing: "0.08em" }}>
-              SEE HOW IT WORKS
+              CONTACT US
               <ArrowRight size={15} className="transition-transform group-hover:translate-x-1 duration-300" />
-            </a>
+            </button>
           </FadeUp>
         </div>
 
@@ -241,32 +340,19 @@ function MissionVision() {
           </p>
         </FadeUp>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 520 }}>
-          <FadeUp>
-            <p style={{ color: "#5A5A78", lineHeight: 1.85, fontWeight: 300, fontSize: "1.05rem" }}>
-              Grooming scams work because they weaponize the best parts of us: trust, affection, hope.
-            </p>
-          </FadeUp>
-          <FadeUp delay={0.1}>
-            <p style={{ color: "#5A5A78", lineHeight: 1.85, fontWeight: 300, fontSize: "1.05rem" }}>
-              {"We're building toward a world where opening your heart doesn't have to be a risk."}
-            </p>
-          </FadeUp>
-        </div>
-
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           {[
-            { n: "1", text: "Scams aren't a transaction problem. They're a relationship problem.", big: false, d: 0 },
+            { n: "1", text: "Grooming Scams aren't a transaction problem. They're a relationship problem.", big: false, d: 0 },
             { n: "2", text: "You can protect someone without watching them.", big: false, d: 0.08 },
-            { n: "3", text: "The best intervention isn't a smarter warning. It's a human connection.", big: true, d: 0.16 },
-          ].map(b => (
-            <FadeUp key={b.n} delay={b.d}>
+            { n: "",  text: "The best intervention isn't a smarter warning. It's a human connection.", big: true, d: 0.16 },
+          ].map((b, idx) => (
+            <FadeUp key={idx} delay={b.d}>
               <div style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
-                <span className="mono" style={{
-                  color: b.big ? "#FF3322" : "#2A2A42",
+                {b.n && <span className="mono" style={{
+                  color: "#2A2A42",
                   fontSize: "0.62rem", letterSpacing: "0.14em",
-                  marginTop: b.big ? 8 : 5, flexShrink: 0,
-                }}>{b.n}.</span>
+                  marginTop: 5, flexShrink: 0,
+                }}>{b.n}.</span>}
                 <p className="display italic" style={{
                   fontWeight: b.big ? 900 : 700,
                   fontSize: b.big ? "clamp(2rem,5vw,3.5rem)" : "clamp(1.15rem,2.6vw,1.75rem)",
@@ -350,31 +436,31 @@ function DotSection() {
           </svg>
 
           <div className="absolute text-center" style={{
-            bottom: "20%", left: "50%", transform: "translateX(-50%)",
+            bottom: "18%", left: "50%", transform: "translateX(-50%)",
             opacity: phase < 3 ? 1 : 0, transition: "opacity 0.7s ease",
           }}>
             <span className="display font-black" style={{ fontSize: "clamp(3.5rem,9vw,7rem)", color: lbl.c, letterSpacing: "-0.02em" }}>
               {lbl.n}
             </span>
-            <p className="mono text-xs mt-1" style={{ color: "#3A3A58", letterSpacing: "0.12em" }}>{lbl.text}</p>
+            <p style={{ color: "#5A5A78", letterSpacing: "0.06em", fontSize: "clamp(0.85rem,1.6vw,1.05rem)", marginTop: "0.5rem", fontWeight: 300 }}>{lbl.text}</p>
           </div>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-10 px-6 text-center"
             style={{ opacity: phase === 3 ? 1 : 0, transition: "opacity 0.9s ease", pointerEvents: phase === 3 ? "auto" : "none" }}>
             <div style={{ display: "flex", alignItems: "flex-end", gap: "clamp(20px,5vw,52px)" }}>
-              <div className="flex flex-col items-center" style={{ gap: 8 }}>
+              <div className="flex flex-col items-center" style={{ gap: 10 }}>
                 <span className="display font-black" style={{ fontSize: "clamp(4.5rem,13vw,10rem)", lineHeight: 0.88, color: "#1E1E30", letterSpacing: "-0.03em" }}>300</span>
-                <span className="mono" style={{ fontSize: "0.52rem", color: "#18182A", letterSpacing: "0.14em" }}>SMALL SHIFTS</span>
+                <span style={{ fontSize: "clamp(0.7rem,1.2vw,0.85rem)", color: "#18182A", letterSpacing: "0.1em", fontWeight: 300 }}>small shifts</span>
               </div>
-              <div style={{ width: 1, height: "clamp(3rem,8vw,6rem)", background: "linear-gradient(180deg,transparent,rgba(255,255,255,0.06))", marginBottom: 24, flexShrink: 0 }} />
-              <div className="flex flex-col items-center" style={{ gap: 8 }}>
+              <div style={{ width: 1, height: "clamp(3rem,8vw,6rem)", background: "linear-gradient(180deg,transparent,rgba(255,255,255,0.06))", marginBottom: 32, flexShrink: 0 }} />
+              <div className="flex flex-col items-center" style={{ gap: 10 }}>
                 <span className="display font-black" style={{ fontSize: "clamp(3rem,9vw,7rem)", lineHeight: 0.88, color: "rgba(255,136,68,0.28)", letterSpacing: "-0.025em" }}>29</span>
-                <span className="mono" style={{ fontSize: "0.52rem", color: "rgba(255,136,68,0.2)", letterSpacing: "0.14em" }}>CLEAR SIGNS</span>
+                <span style={{ fontSize: "clamp(0.7rem,1.2vw,0.85rem)", color: "rgba(255,136,68,0.18)", letterSpacing: "0.1em", fontWeight: 300 }}>clear signs</span>
               </div>
-              <div style={{ width: 1, height: "clamp(2rem,5vw,4rem)", background: "linear-gradient(180deg,transparent,rgba(255,51,34,0.12))", marginBottom: 24, flexShrink: 0 }} />
-              <div className="flex flex-col items-center" style={{ gap: 8 }}>
+              <div style={{ width: 1, height: "clamp(2rem,5vw,4rem)", background: "linear-gradient(180deg,transparent,rgba(255,51,34,0.12))", marginBottom: 32, flexShrink: 0 }} />
+              <div className="flex flex-col items-center" style={{ gap: 10 }}>
                 <span className="display font-black" style={{ fontSize: "clamp(1.8rem,5.5vw,4.2rem)", lineHeight: 0.88, color: "#FF3322", letterSpacing: "-0.015em", textShadow: "0 0 24px rgba(255,51,34,0.9),0 0 60px rgba(255,51,34,0.5)" }}>1</span>
-                <span className="mono" style={{ fontSize: "0.52rem", color: "rgba(255,51,34,0.5)", letterSpacing: "0.14em" }}>TRANSFER</span>
+                <span style={{ fontSize: "clamp(0.7rem,1.2vw,0.85rem)", color: "rgba(255,51,34,0.5)", letterSpacing: "0.1em", fontWeight: 300 }}>transfer</span>
               </div>
             </div>
             <p className="display font-bold max-w-lg" style={{ fontSize: "clamp(1.05rem,2.3vw,1.65rem)", color: "#AAAACC", lineHeight: 1.4 }}>
@@ -385,24 +471,26 @@ function DotSection() {
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-8 px-6 pt-10 pb-20" style={{ background: "#07070F" }}>
-        <p className="max-w-2xl text-center leading-[1.9]" style={{ color: "#4A4A68", fontSize: "1.05rem", fontWeight: 300 }}>
-          Safety science calls this the 1:29:300 rule. Every major accident is preceded by 29 near-misses,
+      <div className="flex flex-col items-center gap-8 px-6 pt-14 pb-20" style={{ background: "#07070F" }}>
+        <p className="max-w-2xl text-center" style={{ color: "#5A5A78", fontSize: "clamp(1rem,1.8vw,1.2rem)", fontWeight: 300, lineHeight: 2 }}>
+          Safety science calls this the 1:29:300 rule.<br />
+          Every major accident is preceded by 29 near-misses,<br />
           and 300 small warning signs before that.{" "}
           <span style={{ color: "#AAAACC" }}>Scams follow the same curve.</span>{" "}
+          <br />
           {"We're built to reach you at the 300, long before it becomes the 1."}
         </p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-3xl">
           {[
-            { n: "€4.2B", l: "EEA payment fraud losses, 2024" },
-            { n: "85%",        l: "Borne by victims, not banks" },
-            { n: "+55%",       l: "UK investment scams, H1 2025" },
-            { n: "+35%",       l: "UK romance scams, H1 2025" },
+            { n: "4.2B", prefix: "€", l: "EEA payment fraud losses, 2024" },
+            { n: "85%",  prefix: "",        l: "Borne by victims, not banks" },
+            { n: "+55%", prefix: "",        l: "UK investment scams, H1 2025" },
+            { n: "+35%", prefix: "",        l: "UK romance scams, H1 2025" },
           ].map(s => (
-            <div key={s.n} className="flex flex-col gap-1 px-4 py-4 rounded"
+            <div key={s.n} className="flex flex-col gap-2 px-4 py-5 rounded"
               style={{ background: "rgba(255,255,255,0.022)", border: "1px solid rgba(255,255,255,0.05)" }}>
-              <span className="display font-black text-2xl" style={{ color: "#FF3322" }}>{s.n}</span>
-              <span className="mono" style={{ fontSize: "0.6rem", color: "#3A3A58", letterSpacing: "0.05em", lineHeight: 1.4 }}>{s.l}</span>
+              <span className="display font-black text-2xl" style={{ color: "#FF3322" }}>{s.prefix}{s.n}</span>
+              <span style={{ fontSize: "0.78rem", color: "#4A4A68", lineHeight: 1.5, fontWeight: 300 }}>{s.l}</span>
             </div>
           ))}
         </div>
@@ -411,25 +499,18 @@ function DotSection() {
   );
 }
 
-function FeatureCard({ id, icon, title, tag, subtitle, items }: {
-  id: string; icon: React.ReactNode; title: string; tag?: string; subtitle: string; items: string[];
+function FeatureCard({ id, icon, title, items }: {
+  id: string; icon: React.ReactNode; title: string; items: string[];
 }) {
   return (
     <div id={id} className="flex flex-col gap-5 p-7 rounded-lg scroll-mt-28"
       style={{ background: "rgba(12,12,22,0.95)", border: "1px solid rgba(255,255,255,0.07)" }}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
-          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>{icon}</div>
-        {tag && <span className="mono text-xs px-2.5 py-1 rounded-full flex-shrink-0"
-          style={{ background: "rgba(255,136,68,0.08)", border: "1px solid rgba(255,136,68,0.3)", color: "#FF8844", letterSpacing: "0.06em" }}>{tag}</span>}
-      </div>
-      <div>
-        <h3 className="display font-bold text-xl mb-1">{title}</h3>
-        {subtitle && <p className="text-sm" style={{ color: "#6A6A88" }}>{subtitle}</p>}
-      </div>
-      <ul className="flex flex-col gap-2.5">
+      <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+        style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>{icon}</div>
+      <h3 className="display font-bold text-xl">{title}</h3>
+      <ul className="flex flex-col gap-3">
         {items.map((item, i) => (
-          <li key={i} className="flex gap-2.5 text-sm leading-relaxed" style={{ color: "#8888AE" }}>
+          <li key={i} className="flex gap-2.5 leading-relaxed" style={{ color: "#8888AE", fontSize: "0.9rem" }}>
             <span className="mt-2 w-1 h-1 rounded-full flex-shrink-0" style={{ background: "#3A3A58" }} />
             {item}
           </li>
@@ -439,27 +520,27 @@ function FeatureCard({ id, icon, title, tag, subtitle, items }: {
   );
 }
 
-function HowStep({ num, title, desc, active, onClick }: {
-  num: string; title: string; desc: string; featureId?: string; active: boolean; onClick: () => void;
+function HowStep({ num, title, desc, active, onHover }: {
+  num: string; title: string; desc: string; featureId?: string; active: boolean; onHover: () => void;
 }) {
   return (
-    <div onClick={onClick} className="flex flex-col gap-4 p-6 rounded-lg cursor-pointer transition-all duration-300"
-      style={{ background: active ? "rgba(255,51,34,0.07)" : "rgba(12,12,22,0.6)", border: active ? "1px solid rgba(255,51,34,0.28)" : "1px solid rgba(255,255,255,0.06)" }}>
+    <div
+      onMouseEnter={onHover}
+      className="flex flex-col gap-4 p-6 rounded-lg transition-all duration-300"
+      style={{
+        background: active ? "rgba(255,51,34,0.07)" : "rgba(12,12,22,0.6)",
+        border: active ? "1px solid rgba(255,51,34,0.28)" : "1px solid rgba(255,255,255,0.06)",
+      }}>
       <span className="mono text-xs" style={{ color: active ? "#FF3322" : "#2E2E48", letterSpacing: "0.14em" }}>{num}</span>
       <h3 className="display font-black text-2xl" style={{ color: active ? "#ECEAE2" : "#5A5A78" }}>{title}</h3>
       <p className="text-sm leading-relaxed" style={{ color: active ? "#8888AE" : "#3A3A50" }}>{desc}</p>
-      {active && (
-        <div className="flex items-center gap-1.5 text-xs mt-1"
-          style={{ color: "#FF3322", fontFamily: "'JetBrains Mono',monospace", letterSpacing: "0.08em" }}>
-          SELECTED
-        </div>
-      )}
     </div>
   );
 }
 
 export default function App() {
   const [activeStep, setActiveStep] = useState(0);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const navLinks = [
     { label: "Why we exist", href: "#mission" },
@@ -490,6 +571,8 @@ export default function App() {
         html { scroll-behavior:smooth; }
       `}</style>
 
+      <ContactModal open={modalOpen} onClose={() => setModalOpen(false)} />
+
       {/* NAV */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-5"
         style={{ backdropFilter: "blur(20px)", background: "rgba(7,7,15,0.9)", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
@@ -498,22 +581,17 @@ export default function App() {
             <div className="absolute inset-0 rounded-full" style={{ background: "#FF3322" }} />
             <div className="absolute inset-[3px] rounded-full" style={{ background: "#07070F" }} />
           </div>
-          <span className="display font-bold text-base" style={{ letterSpacing: "0.12em" }}>PATTERN</span>
+          <div className="flex flex-col leading-none">
+            <span className="display font-bold text-base" style={{ letterSpacing: "0.12em" }}>KINWARD</span>
+            <span style={{ fontSize: "0.52rem", color: "#FF3322", letterSpacing: "0.18em", fontFamily: "'Barlow Condensed',sans-serif", fontWeight: 600 }}>BROLLY</span>
+          </div>
         </div>
-        <div className="hidden md:flex items-center gap-1">
-          {navLinks.map(l => (
-            <button key={l.label} onClick={() => scrollTo(l.href)}
-              className="px-4 py-2 rounded text-sm transition-all duration-200 hover:text-white hover:bg-white/5"
-              style={{ color: "#5A5A7A" }}>
-              {l.label}
-            </button>
-          ))}
-        </div>
-        <a href={CTA_URL} target="_blank" rel="noopener noreferrer"
+        <div />
+        <button onClick={() => setModalOpen(true)}
           className="px-5 py-2 rounded text-sm display font-bold tracking-wider hover:opacity-85 transition-opacity"
           style={{ background: "#FF3322", color: "#fff", letterSpacing: "0.08em" }}>
           GET EARLY ACCESS
-        </a>
+        </button>
       </nav>
 
       {/* HERO */}
@@ -522,12 +600,15 @@ export default function App() {
         <div className="absolute inset-0 pointer-events-none opacity-[0.04]"
           style={{ background: "repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,1) 3px,rgba(255,255,255,1) 4px)" }} />
 
-        <h1 className="display font-black text-center leading-none"
-          style={{ fontSize: "clamp(3rem,9vw,7rem)", letterSpacing: "-0.018em", lineHeight: 0.9 }}>
-          {"TRUST ISN’T"}
-          <br />
-          <span style={{ color: "#FF3322" }}>THE VULNERABILITY.</span>
-        </h1>
+        <div className="flex flex-col items-center gap-4">
+          <span className="display font-bold" style={{ fontSize: "clamp(0.75rem,1.4vw,0.95rem)", letterSpacing: "0.32em", color: "#FF3322" }}>BROLLY by Kinward</span>
+          <h1 className="display font-black text-center leading-none"
+            style={{ fontSize: "clamp(3rem,9vw,7rem)", letterSpacing: "-0.018em", lineHeight: 0.9 }}>
+            {"TRUST ISN'T"}
+            <br />
+            <span style={{ color: "#FF3322" }}>THE VULNERABILITY.</span>
+          </h1>
+        </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-10 sm:gap-14">
           <GlitchAvatar />
@@ -540,21 +621,23 @@ export default function App() {
       </section>
 
       {/* MISSION & VISION */}
-      <MissionVision />
+      <MissionVision onCtaClick={() => setModalOpen(true)} />
 
       {/* TARGET HOOK */}
       <section className="py-32 px-6" style={{ background: "linear-gradient(180deg,#07070F 0%,#0C0C1A 100%)" }}>
         <div className="max-w-3xl mx-auto">
           <FadeUp>
-            <h2 className="display font-black leading-tight mb-8"
+            <h2 className="display font-black leading-tight mb-10"
               style={{ fontSize: "clamp(2.2rem,5.5vw,3.8rem)", letterSpacing: "-0.015em" }}>
-              Has your parent seemed&hellip;{" "}
+              Has your kin person seemed&hellip;{" "}
               <span style={{ color: "#FF8844" }}>different lately?</span>
             </h2>
           </FadeUp>
           <FadeUp delay={0.1}>
-            <p className="max-w-2xl" style={{ color: "#5A5A78", fontSize: "1.1rem", fontWeight: 300, lineHeight: 1.9 }}>
-              Texting more than usual. Talking about someone new. Asking questions about money they never used to ask.
+            <p className="max-w-2xl" style={{ color: "#6A6A88", fontSize: "clamp(1rem,1.8vw,1.2rem)", fontWeight: 300, lineHeight: 2 }}>
+              Texting more than usual. Talking about someone new.
+              <br />
+              Asking questions about money they never used to ask.
               <br /><br />
               <span style={{ color: "#AAAACC" }}>{"It's probably nothing."}</span>
               <span style={{ color: "#FF8844" }}>{" It's also exactly how it starts."}</span>
@@ -569,26 +652,25 @@ export default function App() {
       {/* FEATURES */}
       <section className="py-28 px-6" style={{ background: "#0C0C1A" }} id="features">
         <div className="max-w-5xl mx-auto flex flex-col gap-14">
-          <div className="max-w-2xl">
-            <FadeUp>
-              <h2 className="display font-black leading-tight mb-3" style={{ fontSize: "clamp(2rem,5vw,3.4rem)", letterSpacing: "-0.01em" }}>
-                Three ways we notice.<br />
-                <span style={{ color: "#FF8844" }}>Without ever watching you.</span>
-              </h2>
-              <p style={{ color: "#4A4A62", lineHeight: 1.8 }}>{"Privacy isn't the tradeoff. It's the design."}</p>
-            </FadeUp>
-          </div>
+          <FadeUp>
+            <p className="display font-bold mb-1" style={{ fontSize: "clamp(0.7rem,1.2vw,0.85rem)", letterSpacing: "0.28em", color: "#FF3322" }}>BROLLY</p>
+            <h2 className="display font-black leading-tight" style={{ fontSize: "clamp(2rem,5vw,3.4rem)", letterSpacing: "-0.01em" }}>
+              Three ways we notice.<br />
+              <span style={{ color: "#FF8844" }}>Without ever watching you.</span>
+            </h2>
+            <p className="mt-3" style={{ color: "#4A4A62", lineHeight: 1.8, fontSize: "clamp(1rem,1.6vw,1.1rem)" }}>{"Privacy isn't the tradeoff. It's the design."}</p>
+          </FadeUp>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <FeatureCard id="feature-ondevice" icon={<Smartphone size={18} style={{ color: "#ECEAE2" }} />}
-              title="On-device Detection" subtitle=""
+              title="On-device Detection"
               items={[
                 "Outgoing frequency, time-of-day patterns, response latency shifts",
                 "Money and investment language appearing in your own messages",
-                "Platform migration: dating app → private messenger",
+                "Platform migration: dating app to private messenger",
                 "Raw data never stored — only derived risk value stays on-device",
               ]} />
             <FeatureCard id="feature-family" icon={<Users size={18} style={{ color: "#ECEAE2" }} />}
-              title="Family Signal" subtitle=""
+              title="Family Signal"
               items={[
                 "Content-free risk signal only — no names, conversations, evidence",
                 "Signal recipient is pre-designated by the user",
@@ -596,7 +678,7 @@ export default function App() {
                 "Signal frequency cap prevents alarm fatigue",
               ]} />
             <FeatureCard id="feature-bank" icon={<CreditCard size={18} style={{ color: "#FF8844" }} />}
-              title="Bank Transfer Shield" subtitle=""
+              title="Bank Transfer Shield"
               items={[
                 "On-device risk score piped into transfer confirmation via SDK",
                 "Context-aware friction: re-confirm payee, delay, agent handoff",
@@ -625,7 +707,7 @@ export default function App() {
                 Their weapon is isolation.<br />
                 <span style={{ color: "#FF3322" }}>Ours is connection.</span>
               </h2>
-              <p style={{ color: "#5A5A78", lineHeight: 1.85, fontWeight: 300, maxWidth: 540 }}>
+              <p style={{ color: "#5A5A78", lineHeight: 1.85, fontWeight: 300, maxWidth: 540, fontSize: "clamp(1rem,1.8vw,1.15rem)" }}>
                 {"A warning on their phone plays into the scammer's script. It's exactly the kind of interference they've been prepared to dismiss. A call from you doesn't."}{" "}
                 <span style={{ color: "#AAAACC" }}>{"So when the signal is high, we don't warn them. We reach you."}</span>
               </p>
@@ -634,7 +716,7 @@ export default function App() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {steps.map((s, i) => (
               <HowStep key={i} num={s.num} title={s.title} desc={s.desc} featureId={s.featureId}
-                active={activeStep === i} onClick={() => setActiveStep(i)} />
+                active={activeStep === i} onHover={() => setActiveStep(i)} />
             ))}
           </div>
         </div>
@@ -656,11 +738,11 @@ export default function App() {
             </h2>
           </FadeUp>
           <div className="flex flex-col sm:flex-row items-center gap-4">
-            <a href={CTA_URL} target="_blank" rel="noopener noreferrer"
+            <button onClick={() => setModalOpen(true)}
               className="px-9 py-4 rounded display font-black tracking-wider hover:opacity-85 transition-opacity"
               style={{ background: "#FF3322", color: "#fff", fontSize: "1.05rem", letterSpacing: "0.07em" }}>
               PROTECT SOMEONE YOU LOVE
-            </a>
+            </button>
           </div>
           <p className="mono text-xs" style={{ color: "#2A2A44", letterSpacing: "0.12em" }}>
             ON-DEVICE &middot; NO MESSAGE READING &middot; JUST A CALL FROM SOMEONE WHO CARES
@@ -673,65 +755,52 @@ export default function App() {
 
       {/* FOOTER */}
       <footer style={{ borderTop: "1px solid rgba(255,255,255,0.04)", background: "#07070F" }}>
-        {/* Sitemap row */}
         <div className="px-8 py-12 grid grid-cols-1 sm:grid-cols-3 gap-10 max-w-5xl mx-auto">
-          {/* Brand */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2.5">
               <div className="relative w-4 h-4">
                 <div className="absolute inset-0 rounded-full" style={{ background: "#FF3322" }} />
                 <div className="absolute inset-[2.5px] rounded-full" style={{ background: "#07070F" }} />
               </div>
-              <span className="display font-bold text-sm" style={{ letterSpacing: "0.12em" }}>PATTERN</span>
+              <div className="flex flex-col leading-none">
+                <span className="display font-bold text-sm" style={{ letterSpacing: "0.12em" }}>KINWARD</span>
+                <span style={{ fontSize: "0.48rem", color: "#FF3322", letterSpacing: "0.18em", fontFamily: "'Barlow Condensed',sans-serif", fontWeight: 600 }}>BROLLY</span>
+              </div>
             </div>
-            <p className="mono" style={{ fontSize: "0.6rem", color: "#2A2A40", letterSpacing: "0.06em" }}>
+            <p className="mono" style={{ fontSize: "0.65rem", color: "#5A5A78", letterSpacing: "0.06em" }}>
               Luxembourg
             </p>
           </div>
 
-          {/* Product links */}
           <div className="flex flex-col gap-3">
-            <span className="mono" style={{ fontSize: "0.55rem", color: "#1E1E30", letterSpacing: "0.18em" }}>PRODUCT</span>
-            {[
-              { label: "Why we exist", href: "#mission" },
-              { label: "The problem",  href: "#problem" },
-              { label: "How it works", href: "#features" },
-              { label: "Get early access", href: CTA_URL, external: true },
-            ].map(l => (
-              <a key={l.label}
-                href={l.href}
-                target={l.external ? "_blank" : undefined}
-                rel={l.external ? "noopener noreferrer" : undefined}
-                onClick={!l.external ? (e) => { e.preventDefault(); scrollTo(l.href); } : undefined}
-                className="text-xs hover:text-white transition-colors"
-                style={{ color: "#2A2A44" }}>
-                {l.label}
-              </a>
-            ))}
+            <span className="mono" style={{ fontSize: "0.6rem", color: "#4A4A62", letterSpacing: "0.18em" }}>PRODUCT</span>
+            <button onClick={() => setModalOpen(true)}
+              className="text-sm hover:text-white transition-colors text-left"
+              style={{ color: "#6A6A88" }}>
+              Get early access
+            </button>
           </div>
 
-          {/* Contact */}
           <div className="flex flex-col gap-3">
-            <span className="mono" style={{ fontSize: "0.55rem", color: "#1E1E30", letterSpacing: "0.18em" }}>CONTACT</span>
+            <span className="mono" style={{ fontSize: "0.6rem", color: "#4A4A62", letterSpacing: "0.18em" }}>CONTACT</span>
             <a href="mailto:contact@kinward.eu"
-              className="text-xs hover:text-white transition-colors"
-              style={{ color: "#2A2A44", fontFamily: "'JetBrains Mono',monospace" }}>
+              className="text-sm hover:text-white transition-colors"
+              style={{ color: "#6A6A88", fontFamily: "'JetBrains Mono',monospace" }}>
               contact@kinward.eu
             </a>
-            <p className="text-xs" style={{ color: "#1A1A2C", marginTop: 4 }}>Luxembourg</p>
+            <p className="text-sm" style={{ color: "#4A4A62", marginTop: 4 }}>Luxembourg</p>
           </div>
         </div>
 
-        {/* Bottom bar */}
         <div className="px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2"
           style={{ borderTop: "1px solid rgba(255,255,255,0.03)" }}>
-          <p className="mono text-xs" style={{ color: "#14141E", letterSpacing: "0.06em" }}>
-            &copy; 2025 PATTERN &middot; ALL RIGHTS RESERVED
+          <p className="mono text-xs" style={{ color: "#3A3A55", letterSpacing: "0.06em" }}>
+            &copy; 2025 Kinward &middot; ALL RIGHTS RESERVED
           </p>
           <div className="flex gap-6">
             {["Privacy Policy", "Terms"].map(l => (
-              <a key={l} href={CTA_URL} target="_blank" rel="noopener noreferrer"
-                className="text-xs hover:text-white transition-colors" style={{ color: "#1A1A2C" }}>{l}</a>
+              <a key={l} href="#"
+                className="text-xs hover:text-white transition-colors" style={{ color: "#3A3A55" }}>{l}</a>
             ))}
           </div>
         </div>
